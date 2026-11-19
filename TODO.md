@@ -11,6 +11,19 @@
   not yet tried: on `WinScrolled` for a pane that is not current, bring the
   other pane to the matching position, by the alignment of the diff and not
   by line number, without one pane moving the other back.
+- Colour the two panes by side, and draw the filler lines of a diff quietly.
+  Neovim gives both panes the same groups: `DiffChange` and `DiffText` for a
+  changed line on either side, and `DiffAdd` for a line that only this side
+  has, so a removed line in the before pane looks added. Set `winhighlight`
+  in each pane to map `DiffAdd`, `DiffChange` and `DiffText` to groups of
+  the plugin, red for the before pane and green for the after pane, each a
+  background only so that the syntax colours stay. Checked on Neovim 0.11
+  and nightly: `winhighlight` replaces the three groups for one window. With
+  the same mechanism, map `DiffDelete`, which only filler lines have, to a
+  dim group (a link to `Comment` by default), and set a window-local
+  `fillchars` with `diff:╱` in place of the default `-`; whether the
+  diagonals join depends on the font. Decide whether this is the default or
+  an option, and how the groups get their default colours in any theme.
 
 ## Won't fix until a real use case appears
 
@@ -58,3 +71,19 @@
     commit, run or refuse another), whether a checkout can be cancelled
     (Neovim 0.12 has a "cancel" status), and quitting Neovim during one (the
     plugin already replaces a worktree that is not usable).
+
+## Research, not planned
+
+- Syntax colours that depend on the diff: inside the changed part of a line
+  (`DiffText`), give each kind of syntax (`@variable`, `@function`, ...) a
+  colour of its own. Highlight groups cannot do it: a group is a fixed style
+  and cannot depend on another group, and `winhighlight` and highlight
+  namespaces work for a whole window, not for a part of a line. A plugin
+  could: a decoration provider that, for each line it draws, finds the
+  columns with `DiffText` (`diff_hlID()`) and puts marks with groups of its
+  own (`@variable.changed`, ...) over the tree-sitter marks there, with a
+  priority above tree-sitter (100) and the language server (125). Costs: it
+  runs on every redraw of a diff window, it needs one more group per syntax
+  group, and `DiffText` must set no text colour, since diff mode is applied
+  above all marks. A good background for `DiffText` reaches most of the
+  goal without code.
