@@ -4,6 +4,8 @@
 
 A Neovim diff viewer where both sides of the diff are browsable code.
 
+https://github.com/user-attachments/assets/4a71aed1-7f23-47eb-be55-4823a4ec8a12
+
 Diff tools usually show only the changed hunks, or put the old version into a
 scratch buffer where the language server does not work. twintree.nvim checks
 the old version out into a git worktree, so both sides are real files:
